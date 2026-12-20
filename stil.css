@@ -127,6 +127,17 @@ details[open] summary::after { content: "–"; }
 details p, details ol, details ul { color: var(--text-leise); margin-top: 0; }
 .kontakt { margin-top: 28px; background: var(--flaeche); border-radius: var(--radius); padding: 26px; border: 1px solid var(--linie); }
 
+/* Knöpfe zu den Kanälen: einfache Links, keine Plugins */
+.kanaele { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.kanaele a {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 11px 22px; border-radius: 999px;
+  border: 1.5px solid var(--blau); color: var(--text);
+  font-weight: 600; text-decoration: none;
+}
+.kanaele a:hover { background: color-mix(in srgb, var(--blau) 12%, transparent); }
+@media (max-width: 480px) { .kanaele a { flex: 1 1 100%; } }
+
 /* Rechtstexte */
 .rechtstext { background: var(--flaeche); border-radius: var(--radius); border: 1px solid var(--linie); padding: clamp(22px, 5vw, 48px); margin: 40px auto 72px; max-width: 820px; }
 .rechtstext h1 { font-size: clamp(30px, 5vw, 42px); margin: 0 0 8px; }
@@ -139,7 +150,7 @@ details p, details ol, details ul { color: var(--text-leise); margin-top: 0; }
 /* Fußzeile */
 .fuss { border-top: 1px solid var(--linie); padding: 28px 0 40px; color: var(--text-leise); font-size: 15px; }
 .fuss .breite { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; }
-.fuss nav { display: flex; gap: 20px; }
+.fuss nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .fuss a { color: var(--text-leise); }
 
 /* Sehr schmale Bildschirme: nur das Symbol in der Kopfzeile */
