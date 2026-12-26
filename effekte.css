@@ -1,0 +1,163 @@
+/* Spesenspur – Effekte. Alles liegt auf der eigenen Seite, nichts wird von anderen Servern geladen. */
+:root {
+  --orange: #ff8a1f;
+  --strasse: #ffffff;
+  --strasse-rand: #d3d9e6;
+  --strich-aus: #b9c1d1;
+  --licht: #ffc23d; --licht-staerke: 0.55;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --strasse: #262a34; --strasse-rand: #3a404d; --strich-aus: #555d6e; --licht: #ffe7a6; --licht-staerke: 0.9; }
+}
+
+/* ---------- Die Straße (wird von effekte.js gezeichnet) ---------- */
+main { position: relative; }
+main .breite { position: relative; z-index: 1; }
+/* Handy und Tablet: links bleibt eine schmale Spur für die Straße frei */
+main.schmal section .breite { width: auto; margin-left: 46px; margin-right: 14px; }
+main.schmal .bilderleiste { margin-right: -14px; }
+main.schmal .auto { width: 42px; height: 23px; margin: -11.5px 0 0 -21px; }
+main.schmal summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+main.schmal .strasse .strich { stroke-width: 3; }
+@media (max-width: 560px) { main.schmal .karte { padding: 20px; } }
+.spur { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.strasse { position: absolute; top: 0; left: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.strasse path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.strasse .strich { stroke: var(--strich-aus); stroke-width: 3.5; transition: stroke 0.35s; }
+.strasse .strich.blau { stroke: rgba(255, 255, 255, 0.4); }
+.strasse .strich.an { stroke: var(--orange); }
+
+/* Auto, das mitfährt */
+.auto {
+  position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none;
+  width: 54px; height: 29px; margin: -14.5px 0 0 -27px; will-change: transform;
+}
+.auto .wagen { position: relative; display: block; width: 100%; height: 100%; filter: drop-shadow(0 1px 3px rgba(10, 30, 90, 0.45)); }
+/* Lichtkegel der Scheinwerfer: im dunklen Modus kräftig, im hellen dezent */
+.auto .licht {
+  position: absolute; left: 91%; top: 50%; width: 290%; height: 346%; translate: 0 -50%;
+  overflow: visible; opacity: var(--licht-staerke); transition: opacity 0.5s;
+}
+.ziel.da ~ .auto .licht { opacity: 0; }   /* geparkt: Licht aus */
+
+/* Ziel mit Euro-Zeichen, wie im Logo */
+.ziel {
+  position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none;
+  width: 42px; height: 54px; margin: -54px 0 0 -21px;
+  transform-origin: 50% 100%; scale: 0.6; opacity: 0.45; filter: grayscale(1);
+  transition: scale 0.6s cubic-bezier(0.3, 1.7, 0.5, 1), opacity 0.3s, filter 0.3s;
+}
+.ziel.da { scale: 1; opacity: 1; filter: none; }
+.ziel svg { display: block; width: 100%; height: 100%; }
+
+/* ---------- Einstieg ---------- */
+.held { position: relative; }
+.held::before {
+  content: ""; position: absolute; inset: -30%; pointer-events: none;
+  background: radial-gradient(closest-side at 68% 45%, rgba(120, 170, 255, 0.5), transparent);
+  animation: licht 16s ease-in-out infinite alternate;
+}
+@keyframes licht { from { transform: translate(-14%, 8%); } to { transform: translate(12%, -8%); } }
+.held .bild { overflow: visible; clip-path: inset(-100px -100px 0 -100px); perspective: 1100px; }
+.geraet {
+  position: relative; width: min(360px, 100%); margin-inline: auto;
+  transform: rotateX(var(--kipp-x, 0deg)) rotateY(var(--kipp-y, 0deg));
+  transition: transform 0.35s ease-out;
+}
+.geraet canvas { position: absolute; transition: opacity 0.4s; }
+.knopf { transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s; }
+
+/* ---------- Karten ---------- */
+.karte { position: relative; transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s; }
+.karte::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  opacity: 0; transition: opacity 0.3s;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(46, 107, 255, 0.13), transparent);
+}
+.dunkel .karte::after { background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(157, 187, 255, 0.22), transparent); }
+@media (hover: hover) {
+  .karte:hover { transform: translateY(-5px); border-color: var(--blau-hell); box-shadow: 0 14px 34px rgba(10, 41, 122, 0.14); }
+  .dunkel .karte:hover { border-color: rgba(255, 255, 255, 0.4); }
+  .karte:hover::after { opacity: 1; }
+  .knopf:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25); }
+  .knopf.leise:hover { background: rgba(255, 255, 255, 0.26); }
+}
+.wartet { opacity: 0; }
+.kommt { animation: kommt 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; animation-delay: var(--spaet, 0s); }
+@keyframes kommt { from { opacity: 0; transform: translateY(26px) scale(0.97); } }
+
+/* ---------- Bildschirmfotos: das mittlere Bild steht vorn ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view(inline)) {
+    .bilderleiste img { animation: blaettern linear both; animation-timeline: view(inline); }
+  }
+}
+@keyframes blaettern {
+  0% { transform: perspective(900px) rotateY(-28deg) scale(0.86); }
+  30%, 70% { transform: none; }
+  100% { transform: perspective(900px) rotateY(28deg) scale(0.86); }
+}
+
+/* Großansicht der Bildschirmfotos (Maus: darüberfahren, Handy: antippen) */
+.bilderleiste img[role="button"] { cursor: zoom-in; }
+/* Platz schon vor dem Laden freihalten, sonst springt die Seite beim Scrollen */
+.bilderleiste img { width: 100%; aspect-ratio: 414 / 900; }
+.lupe {
+  position: fixed; z-index: 30; overflow: hidden; pointer-events: none; background: var(--flaeche);
+  border-radius: 44px; box-shadow: 0 30px 90px rgba(6, 20, 66, 0.5), 0 0 0 1px var(--linie);
+  opacity: 0; transform: scale(var(--klein, 0.6)); transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.16s;
+}
+.lupe.auf { opacity: 1; transform: none; }
+.lupe img { width: 100%; transition: transform 0.12s linear; }
+.lupe-grund { position: fixed; inset: 0; z-index: 29; background: rgba(6, 14, 40, 0.65); }
+
+/* ---------- Beispiel der Excel-Datei ---------- */
+.tabelle { background: var(--flaeche); border: 1px solid var(--linie); border-radius: 14px; overflow: hidden; box-shadow: 0 18px 50px rgba(10, 41, 122, 0.12); }
+.tabelle-kopf { padding: 11px 16px; font-size: 14px; font-weight: 600; text-align: center; border-bottom: 1px solid var(--linie); }
+.tabelle-feld { max-height: 470px; overflow: auto; }
+.tabelle table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 11.5px; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tabelle th, .tabelle td { height: 25px; padding: 0 5px; border-right: 1px solid var(--linie); border-bottom: 1px solid var(--linie); background: var(--flaeche); text-align: left; }
+.tabelle th { font-weight: 400; font-size: 11.5px; color: var(--text-leise); background: var(--hintergrund); text-align: center; min-width: 30px; }
+.tabelle tbody th, .tabelle .titel th, .tabelle tfoot th { position: sticky; left: 0; z-index: 1; }
+.tabelle thead th, .tabelle thead td { position: sticky; top: 0; z-index: 2; }
+.tabelle thead .titel th, .tabelle thead .titel td { top: 25px; }
+.tabelle thead tr > :first-child { z-index: 3; }
+.tabelle .titel td, .tabelle tfoot td { font-weight: 700; }
+.tabelle tfoot td, .tabelle tfoot th { position: sticky; bottom: 0; z-index: 2; height: 32px; border-top: 1px solid var(--linie); }
+.tabelle tfoot th { z-index: 3; }
+.tabelle td:nth-child(n + 11), .tabelle td:nth-child(3), .tabelle td:nth-child(4), .tabelle td:nth-child(5) { text-align: right; }
+.tabelle .titel td { text-align: left; white-space: normal; vertical-align: bottom; padding-block: 4px; }
+.tabelle td:nth-child(6) { max-width: 156px; overflow: hidden; text-overflow: ellipsis; }
+.tabelle .summe { color: var(--blau); font-size: 14px; }
+.tabelle tbody .fahrt:hover td { background: color-mix(in srgb, var(--blau-hell) 10%, var(--flaeche)); }
+.tabelle-fuss { padding: 0 14px 0 40px; background: var(--hintergrund); font-size: 13px; }
+.tabelle-fuss span { display: inline-block; padding: 7px 16px; background: var(--flaeche); font-weight: 600; border-bottom: 3px solid var(--blau); }
+/* Schmale Bildschirme: der Betrag bleibt rechts immer sichtbar */
+@media (max-width: 1111px) {
+  .tabelle table { font-size: 12.5px; }
+  .tabelle tr > :last-child { position: sticky; right: 0; z-index: 1; border-left: 1px solid var(--linie); min-width: 88px; box-shadow: -8px 0 12px -8px rgba(10, 41, 122, 0.25); }
+  .tabelle thead tr > :last-child, .tabelle tfoot tr > :last-child { z-index: 3; }
+}
+/* Zeilen füllen sich nacheinander */
+.tabelle.leer .fahrt td:nth-child(n + 3) { color: transparent; }
+.tabelle.fuellt .fahrt td:nth-child(n + 3) { transition: color 0.35s, background-color 0.35s; }
+.tabelle.fuellt .fahrt.neu td { background: color-mix(in srgb, var(--orange) 26%, var(--flaeche)); }
+.tabelle.leer .fahrt.da td:nth-child(n + 3) { color: inherit; }
+
+/* ---------- Fragen klappen weich auf ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) {
+    details { interpolate-size: allow-keywords; }
+    details::details-content { height: 0; overflow: clip; transition: height 0.3s ease, content-visibility 0.3s allow-discrete; }
+    details[open]::details-content { height: auto; }
+  }
+}
+
+/* Systemeinstellung „Bewegung reduzieren“ */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .held::before, .kommt { animation: none; }
+  .geraet, .karte, .knopf, .ziel, .strasse .strich, .lupe, .lupe img { transition: none; }
+  .karte:hover, .knopf:hover { transform: none; }
+}
+@media print { .tabelle-feld { max-height: none; } .strasse, .auto, .ziel { display: none; } .wartet { opacity: 1; } }
