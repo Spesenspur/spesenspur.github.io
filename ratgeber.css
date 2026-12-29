@@ -1,0 +1,35 @@
+/* Ratgeberseiten: Tabellen, Suche, App-Hinweis */
+.ratgeber { max-width: 860px; }
+.ratgeber h1 { font-size: clamp(25px, 7.2vw, 42px); line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+.ratgeber h2 { font-size: 25px; line-height: 1.25; margin-top: 48px; scroll-margin-top: 80px; }
+.ratgeber .klein { font-size: 15px; }
+.saetze { width: 100%; border-collapse: collapse; margin: 18px 0; font-variant-numeric: tabular-nums; }
+.saetze th, .saetze td { padding: 11px 8px; border-bottom: 1px solid var(--linie); text-align: right; vertical-align: top; }
+.saetze th:first-child { text-align: left; padding-left: 0; font-weight: 500; overflow-wrap: break-word; hyphens: auto; }
+.saetze td { white-space: nowrap; }
+.saetze thead th, .saetze thead th:first-child { font-size: 14px; font-weight: 600; color: var(--text-leise); vertical-align: bottom; }
+.saetze small { display: block; font-size: 14px; font-weight: 400; color: var(--text-leise); }
+.saetze .summe th, .saetze .summe td { font-weight: 700; border-bottom: 0; }
+.laender thead th { position: sticky; top: 60px; background: var(--flaeche); z-index: 1; }
+.laender tr { scroll-margin-top: 112px; }
+.laender td:nth-child(2) { font-weight: 700; }
+.laender td:nth-child(4) { color: var(--text-leise); }
+.suche label { display: block; font-weight: 600; margin-bottom: 6px; }
+.suche input {
+  width: 100%; font: inherit; color: var(--text); background: var(--hintergrund);
+  border: 1.5px solid var(--linie); border-radius: 14px; padding: 13px 16px;
+}
+.suche input:focus-visible { outline: 3px solid var(--blau); outline-offset: 1px; }
+.suche p { margin: 8px 0 0; font-size: 15px; min-height: 1.6em; }
+.buchstaben { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.buchstaben a { min-width: 40px; padding: 7px 0; text-align: center; border: 1px solid var(--linie); border-radius: 10px; text-decoration: none; font-weight: 600; }
+.appkasten { display: flex; gap: 22px; align-items: flex-start; margin: 48px 0 0; padding: 26px; border-radius: 18px; background: #0a297a; color: #fff; }
+.appkasten img { border-radius: 16px; flex: none; }
+.ratgeber .appkasten h2 { margin: 0 0 6px; }
+.ratgeber .appkasten p { color: rgba(255, 255, 255, 0.86); margin: 0 0 18px; }
+[hidden] { display: none !important; }
+@media (max-width: 560px) {
+  .saetze { font-size: 16px; }
+  .saetze th, .saetze td { padding: 10px 5px; }
+  .appkasten { flex-direction: column; padding: 22px; }
+}
